@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Spam Popup Demo — College Project</title>
+<style>
+  :root{--bg:#f6f7fb;--card:#ffffff;--accent:#d62828;--muted:#666;}
+  body{margin:0;font-family:Inter,ui-sans-serif,system-ui,Arial,sans-serif;background:var(--bg);display:flex;align-items:center;justify-content:center;height:100vh}
+  .wrap{width:940px;max-width:95%;padding:28px;background:var(--card);border-radius:12px;box-shadow:0 10px 30px rgba(20,20,30,0.08);text-align:left}
+  h1{margin:0 0 8px;font-size:22px}
+  p{margin:0 0 16px;color:var(--muted)}
+  .btn{display:inline-block;padding:10px 16px;border-radius:8px;font-weight:600;cursor:pointer;border:none}
+  .btn-primary{background:#0b5cff;color:#fff}
+  .btn-muted{background:#efefef;color:#222;margin-left:8px}
+  /* Modal */
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.45);display:flex;align-items:center;justify-content:center;z-index:60;opacity:0;pointer-events:none;transition:opacity .18s}
+  .overlay.show{opacity:1;pointer-events:auto}
+  .modal{background:#fff;border-radius:12px;padding:20px 18px;width:420px;max-width:92%;box-shadow:0 20px 40px rgba(10,10,20,0.25);text-align:center}
+  .modal h2{margin:0 0 8px;color:var(--accent);font-size:20px}
+  .modal p{margin:0 0 18px;color:#222}
+  .actions{display:flex;gap:10px;justify-content:center}
+  .claim{background:var(--accent);color:#fff;border:none;padding:10px 14px;border-radius:8px;font-weight:700;cursor:pointer}
+  .report{background:#eee;border:none;padding:10px 14px;border-radius:8px;cursor:pointer}
+  .small{font-size:13px;color:#666;margin-top:12px}
+  /* fake close X */
+  .close-x{position:absolute;right:14px;top:12px;font-weight:700;color:#999;cursor:pointer}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <h1>Spam Popup Demo — College Project</h1>
+  <p>This page demonstrates a spam-style popup. Open this hosted link to show it during your demo. (No messages are sent; this is only visual.)</p>
+
+  <p style="font-size:14px;color:#444;margin-top:12px">
+    Tip: If you want the popup to appear automatically without user interaction, it will appear on page load. You can close it or click the buttons.
+  </p>
+
+  <div style="margin-top:18px">
+    <button id="showBtn" class="btn btn-primary">Show Spam Popup</button>
+    <button id="autoBtn" class="btn btn-muted">Auto-popup on load: OFF</button>
+  </div>
+</div>
+
+<!-- Modal -->
+<div id="overlay" class="overlay" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" style="position:relative">
+    <div class="close-x" id="closeX">✕</div>
+    <h2 id="modalTitle">🚨 SPAM ALERT!</h2>
+    <p><strong>Congratulations!</strong> You have been selected to <u>claim a free prize</u>. Click <strong>CLAIM NOW</strong> to proceed.</p>
+
+    <div class="actions">
+      <button id="claimBtn" class="claim">CLAIM NOW</button>
+      <button id="reportBtn" class="report">Report as Spam</button>
+    </div>
+
+    <div class="small">This is a simulated spam popup for demonstration only. Clicking CLAIM does nothing harmful.</div>
+  </div>
+</div>
+
+<script>
+  const overlay = document.getElementById('overlay');
+  const showBtn = document.getElementById('showBtn');
+  const closeX = document.getElementById('closeX');
+  const claimBtn = document.getElementById('claimBtn');
+  const reportBtn = document.getElementById('reportBtn');
+  const autoBtn = document.getElementById('autoBtn');
+
+  let autoOn = false;
+
+  function openModal() {
+    overlay.classList.add('show');
+    overlay.setAttribute('aria-hidden', 'false');
+  }
+  function closeModal() {
+    overlay.classList.remove('show');
+    overlay.setAttribute('aria-hidden', 'true');
+  }
+
+  showBtn.addEventListener('click', openModal);
+  closeX.addEventListener('click', closeModal);
+  overlay.addEventListener('click', function(e){
+    if (e.target === overlay) closeModal();
+  });
+
+  claimBtn.addEventListener('click', function(){
+    alert('This is a demo: no prize will be sent. Thank you for trying the demo.');
+    closeModal();
+  });
+
+  reportBtn.addEventListener('click', function(){
+    alert('Thank you. This message is logged as "reported" in demo mode.');
+    closeModal();
+  });
+
+  // Toggle auto-popup on load
+  autoBtn.addEventListener('click', function(){
+    autoOn = !autoOn;
+    autoBtn.textContent = 'Auto-popup on load: ' + (autoOn ? 'ON' : 'OFF');
+    if (autoOn) {
+      // set query param so hosting link can retain behavior
+      const url = new URL(location);
+      url.searchParams.set('autopopup', '1');
+      history.replaceState(null, '', url);
+    } else {
+      const url = new URL(location);
+      url.searchParams.delete('autopopup');
+      history.replaceState(null, '', url);
+    }
+  });
+
+  // If URL has ?autopopup=1 or if user left autoOn on, show popup on load
+  (function checkAutoOnLoad(){
+    const params = new URLSearchParams(location.search);
+    if (params.get('autopopup') === '1') {
+      // small delay so page paints
+      setTimeout(openModal, 900);
+      // reflect button state
+      autoOn = true;
+      autoBtn.textContent = 'Auto-popup on load: ON';
+    }
+  })();
+</script>
+</body>
+</html>
